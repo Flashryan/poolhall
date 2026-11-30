@@ -160,6 +160,9 @@ final class ApplicationForm {
 						</div>
 						<label class="ph-checkbox"><input type="checkbox" name="consent" value="1" data-ph-consent /> <span class="ph-body"><?php echo wp_kses_post( $consent_link ); ?> *</span></label>
 						<p class="ph-field__error" data-ph-error="consent" hidden></p>
+						<?php if ( \Poolhall\Integration\Notifications\WhatsApp\WhatsAppConfig::offers_opt_in() ) : ?>
+						<label class="ph-checkbox"><input type="checkbox" name="whatsapp_opt_in" value="1" /> <span class="ph-body"><?php esc_html_e( 'Message me on WhatsApp to confirm my application (optional).', 'poolhall-integration' ); ?></span></label>
+						<?php endif; ?>
 						<div class="ph-modal__foot">
 							<button type="button" class="ph-button ph-button--ghost" data-ph-back><?php esc_html_e( 'Back', 'poolhall-integration' ); ?></button>
 							<span class="ph-modal__spacer"></span>

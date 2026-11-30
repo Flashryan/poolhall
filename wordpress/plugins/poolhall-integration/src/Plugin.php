@@ -185,9 +185,17 @@ final class Plugin {
 		( new \Poolhall\Integration\Onboarding\ReviewScreen( $invites, $workflow_state, $invite_mailer ) )->register();
 		( new \Poolhall\Integration\Onboarding\TermsSettings() )->register();
 
+		// WhatsApp alerts to the recruiter and opt-in receipts to candidates,
+		// fired by the registration, application and enquiry flows.
+		$whatsapp_config = new \Poolhall\Integration\Notifications\WhatsApp\WhatsAppConfig();
+		$whatsapp_client = new \Poolhall\Integration\Notifications\WhatsApp\CloudApiClient( $whatsapp_config );
+		$lead_notifier   = new \Poolhall\Integration\Notifications\WhatsApp\LeadNotifier( $whatsapp_config, $whatsapp_client, new Logger() );
+		$lead_notifier->register();
+
 		if ( is_admin() ) {
 			( new HealthPage( $this->sync_service(), new Logger() ) )->register();
 			( new \Poolhall\Integration\Admin\GoogleJobsPage( $options ) )->register();
+			( new \Poolhall\Integration\Admin\WhatsAppPage( $whatsapp_config, $whatsapp_client, $lead_notifier, new Logger() ) )->register();
 		}
 	}
 

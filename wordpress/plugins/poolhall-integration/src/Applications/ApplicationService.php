@@ -88,6 +88,7 @@ final class ApplicationService {
 				'cv_status'       => 'pending',
 				'cv_path'         => $cv_path,
 				'cv_key'          => wp_generate_password( 32, false ),
+				'whatsapp_opt_in' => $request->whatsapp_opt_in ? '1' : '0',
 				'submitted_at'    => gmdate( \DateTimeInterface::ATOM ),
 			)
 		);
@@ -119,6 +120,20 @@ final class ApplicationService {
 		ApplicationRecord::update_meta( $record_id, 'admin_mail_attempted_at', gmdate( \DateTimeInterface::ATOM ) );
 		ApplicationRecord::update_meta( $record_id, 'receipt_mail_status', $receipt_sent ? 'accepted' : 'failed' );
 		ApplicationRecord::update_meta( $record_id, 'receipt_mail_attempted_at', gmdate( \DateTimeInterface::ATOM ) );
+
+		/** This action is documented in src/Applications/CvRegistration.php */
+		do_action(
+			'poolhall_lead_received',
+			array(
+				'type'            => 'application',
+				'record_id'       => $record_id,
+				'first_name'      => $request->first_name,
+				'full_name'       => $request->full_name(),
+				'phone'           => $request->phone,
+				'subject'         => (string) ( $job['title'] ?? '' ),
+				'whatsapp_opt_in' => $request->whatsapp_opt_in,
+			)
+		);
 
 		if ( $sent ) {
 			// Keep the protected original so an application can enter the same

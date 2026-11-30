@@ -98,6 +98,12 @@ final class RegistrationRequestTest extends TestCase {
 		self::assertStringNotContainsString( 'Download CV', $without->notes );
 	}
 
+	public function test_whatsapp_opt_in_is_off_unless_ticked(): void {
+		self::assertFalse( RegistrationRequest::from_post( $this->post() )->whatsapp_opt_in );
+		self::assertTrue( RegistrationRequest::from_post( $this->post( array( 'whatsapp_opt_in' => '1' ) ) )->whatsapp_opt_in );
+		self::assertFalse( RegistrationRequest::from_post( $this->post( array( 'whatsapp_opt_in' => 'yes' ) ) )->whatsapp_opt_in );
+	}
+
 	public function test_skills_default_to_empty_when_absent(): void {
 		$post = $this->post();
 		unset( $post['skills'] );

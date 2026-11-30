@@ -60,8 +60,9 @@ final class EnquiryService {
 		// Record employer leads first (never-lose, same as applications):
 		// the review screen offers one-click Giig company creation, and the
 		// lead survives even if the notification email fails below.
+		$record_id = 0;
 		if ( $request->is_employer() ) {
-			$this->store_employer_lead( $request );
+			$record_id = $this->store_employer_lead( $request );
 		}
 
 		if ( ! $this->mailer->send( $this->inbox( $request->kind ), $this->subject( $request ), $this->body( $request ) ) ) {
@@ -73,14 +74,28 @@ final class EnquiryService {
 		}
 
 		$this->logger->log( 'enquiry_sent', array( 'kind' => $request->kind ) );
+
+		/** This action is documented in src/Applications/CvRegistration.php */
+		do_action(
+			'poolhall_lead_received',
+			array(
+				'type'       => 'enquiry',
+				'record_id'  => $record_id,
+				'first_name' => strtok( $request->name, ' ' ) ?: $request->name,
+				'full_name'  => $request->name,
+				'phone'      => $request->phone,
+				'subject'    => '' !== $request->company ? $request->company : 'General enquiry',
+			)
+		);
+
 		return array(
 			'status' => self::STATUS_SENT,
 			'errors' => array(),
 		);
 	}
 
-	private function store_employer_lead( EnquiryRequest $request ): void {
-		\Poolhall\Integration\Applications\ApplicationRecord::store(
+	private function store_employer_lead( EnquiryRequest $request ): int {
+		return \Poolhall\Integration\Applications\ApplicationRecord::store(
 			sprintf(
 				/* translators: %s: company name (or contact name when no company given). */
 				__( '%s — employer enquiry', 'poolhall-integration' ),

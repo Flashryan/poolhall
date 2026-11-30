@@ -30,7 +30,8 @@ final class ApplicationRequest {
 		public readonly string $email,
 		public readonly string $phone,
 		public readonly string $message,
-		public readonly bool $consented
+		public readonly bool $consented,
+		public readonly bool $whatsapp_opt_in = false
 	) {
 	}
 
@@ -44,7 +45,8 @@ final class ApplicationRequest {
 			EmailAddress::normalize( is_string( $fields['email'] ?? null ) ? $fields['email'] : '' ),
 			self::clean( $fields['phone'] ?? '', self::MAX_PHONE ),
 			self::clean_multiline( $fields['message'] ?? '', self::MAX_MESSAGE ),
-			'1' === ( $fields['consent'] ?? '' )
+			'1' === ( $fields['consent'] ?? '' ),
+			'1' === ( $fields['whatsapp_opt_in'] ?? '' )
 		);
 	}
 

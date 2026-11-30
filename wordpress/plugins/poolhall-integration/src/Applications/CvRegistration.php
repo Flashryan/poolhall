@@ -146,6 +146,10 @@ final class CvRegistration {
 			. '<textarea id="ph-reg-message" name="message" rows="4" placeholder="' . esc_attr__( 'Notice periods, must-haves, anything that matters to you&hellip;', 'poolhall-integration' ) . '"></textarea></div>'
 			. '<label class="consent"><input type="checkbox" name="consent" value="1" required /> <span>'
 			. wp_kses_post( __( 'I consent to Poolhall holding my details per the <a href="/privacy-policy/">Privacy Policy</a>. <span class="req" aria-hidden="true">*</span>', 'poolhall-integration' ) ) . '</span></label>'
+			. ( \Poolhall\Integration\Notifications\WhatsApp\WhatsAppConfig::offers_opt_in()
+				? '<label class="consent"><input type="checkbox" name="whatsapp_opt_in" value="1" /> <span>'
+					. esc_html__( 'Message me on WhatsApp to confirm my registration (optional).', 'poolhall-integration' ) . '</span></label>'
+				: '' )
 			. '<button type="submit" class="btn btn-primary btn-block">' . esc_html__( 'Register now', 'poolhall-integration' ) . ' <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>'
 			. '</form>';
 	}
@@ -202,6 +206,7 @@ final class CvRegistration {
 				'cv_status'           => 'pending',
 				'cv_path'             => $cv['path'],
 				'review_status'       => 'new',
+				'whatsapp_opt_in'     => $request->whatsapp_opt_in ? '1' : '0',
 				'submitted_at'        => gmdate( \DateTimeInterface::ATOM ),
 			)
 		);
@@ -231,6 +236,24 @@ final class CvRegistration {
 			ApplicationRecord::update_meta( $record_id, 'cv_status', 'stored_pending' );
 			$this->logger->log( 'registration_mail_failed', array( 'record' => (string) $record_id ) );
 		}
+
+		/**
+		 * A lead has arrived (WhatsApp alerts listen here).
+		 *
+		 * @param array<string,mixed> $lead Name, phone, subject and WhatsApp opt-in only.
+		 */
+		do_action(
+			'poolhall_lead_received',
+			array(
+				'type'            => 'registration',
+				'record_id'       => $record_id,
+				'first_name'      => $request->first_name,
+				'full_name'       => $request->full_name(),
+				'phone'           => $request->phone,
+				'subject'         => $request->role_title,
+				'whatsapp_opt_in' => $request->whatsapp_opt_in,
+			)
+		);
 
 		// Opaque hint token so the confirmation screen can show matching live
 		// roles: the role/skills text stays server-side in a short transient,

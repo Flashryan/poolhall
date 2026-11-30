@@ -37,7 +37,8 @@ final class RegistrationRequest {
 		public readonly string $linkedin,
 		public readonly string $message,
 		public readonly bool $consented,
-		public readonly string $skills = ''
+		public readonly string $skills = '',
+		public readonly bool $whatsapp_opt_in = false
 	) {
 	}
 
@@ -56,7 +57,8 @@ final class RegistrationRequest {
 			self::clean_url( $fields['linkedin'] ?? '' ),
 			self::clean_multiline( $fields['message'] ?? '', self::MAX_MESSAGE ),
 			'1' === ( $fields['consent'] ?? '' ),
-			self::clean( $fields['skills'] ?? '', self::MAX_SKILLS )
+			self::clean( $fields['skills'] ?? '', self::MAX_SKILLS ),
+			'1' === ( $fields['whatsapp_opt_in'] ?? '' )
 		);
 	}
 
