@@ -195,6 +195,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			( new HealthPage( $this->sync_service(), new Logger() ) )->register();
 			( new \Poolhall\Integration\Admin\GoogleJobsPage( $options ) )->register();
+			( new \Poolhall\Integration\Admin\CvQuickContact() )->register();
 			( new \Poolhall\Integration\Admin\WhatsAppPage( $whatsapp_config, $whatsapp_client, $lead_notifier, new Logger() ) )->register();
 		}
 	}
