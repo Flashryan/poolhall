@@ -268,7 +268,7 @@ final class CvRegistration {
 				),
 				15 * 60
 			);
-			$back = add_query_arg( 'm', $match_token, $back );
+			$back = add_query_arg( 'ph_match', $match_token, $back );
 		}
 
 		$this->redirect( $back, $sent ? 'sent' : 'received', array() );

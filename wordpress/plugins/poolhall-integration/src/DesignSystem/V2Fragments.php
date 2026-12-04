@@ -1688,7 +1688,7 @@ final class V2Fragments {
 	 */
 	public function job_matches(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display hint on a GET back-redirect.
-		$token = isset( $_GET['m'] ) ? preg_replace( '/[^a-z0-9]/', '', sanitize_key( wp_unslash( $_GET['m'] ) ) ) : '';
+		$token = isset( $_GET['ph_match'] ) ? preg_replace( '/[^a-z0-9]/', '', sanitize_key( wp_unslash( $_GET['ph_match'] ) ) ) : '';
 
 		$role = '';
 		if ( '' !== $token && strlen( $token ) <= 24 ) {
