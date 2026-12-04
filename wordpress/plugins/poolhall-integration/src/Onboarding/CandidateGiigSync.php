@@ -75,9 +75,18 @@ final class CandidateGiigSync {
 			$digest = hash_hmac( 'sha256', (string) wp_json_encode( array( $profile, $address ) ), wp_salt( 'auth' ) );
 			if ( $digest !== (string) get_post_meta( $record, 'giig_link_profile_digest', true ) ) {
 				$operation = 'update';
-				$this->sink->update_profile( $id, $profile, $address );
-				update_post_meta( $record, 'giig_link_profile_digest', $digest );
-				update_post_meta( $record, 'giig_update_status', 'updated' );
+				try {
+					$this->sink->update_profile( $id, $profile, $address );
+					update_post_meta( $record, 'giig_link_profile_digest', $digest );
+					update_post_meta( $record, 'giig_update_status', 'updated' );
+				} catch ( \Poolhall\Integration\Source\SourceException $update ) {
+					if ( ! \Poolhall\Integration\Applications\CandidateResolver::is_permission_denied( $update ) ) {
+						throw $update;
+					}
+					// Updates need Giig's sensitive-route access too. A record created
+					// this run already carries the full profile, so carry on linking.
+					update_post_meta( $record, 'giig_update_status', 'skipped_no_permission' );
+				}
 				update_post_meta( $record, 'giig_update_attempted_at', gmdate( \DateTimeInterface::ATOM ) );
 			}
 			// At most one timeline note per run keeps external calls bounded.

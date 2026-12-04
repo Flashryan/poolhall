@@ -45,7 +45,20 @@ final class CandidateResolver {
 			if ( null === $email_lease ) {
 				throw new SourceException( 'sync_busy' );
 			}
-			$matches = $this->sink->find_candidates_by_email( $profile->email );
+			try {
+				$matches = $this->sink->find_candidates_by_email( $profile->email );
+				delete_post_meta( $record, 'giig_duplicate_check' );
+			} catch ( SourceException $lookup ) {
+				if ( ! self::is_permission_denied( $lookup ) ) {
+					throw $lookup;
+				}
+				// Giig has not enabled lookup for this API key. Creating without
+				// the remote duplicate check beats holding every candidate back;
+				// the record is flagged so staff can merge any duplicate in Giig,
+				// and the check resumes by itself once Giig grants access.
+				$matches = array();
+				update_post_meta( $record, 'giig_duplicate_check', 'skipped_no_permission' );
+			}
 			if ( count( $matches ) > 1 || 1 === count( $matches ) && ! CandidateMatch::matches( $matches[0], $profile ) ) {
 				throw new SourceException( 'ambiguous_match' );
 			}
@@ -77,6 +90,11 @@ final class CandidateResolver {
 			if ( null !== $email_lease ) CandidateSyncLock::release( $email_lease );
 			if ( null === $held_lease ) CandidateSyncLock::release( $lease );
 		}
+	}
+
+	/** Giig refused the call for lack of API permission (401/403), not a real failure. */
+	public static function is_permission_denied( \Throwable $error ): bool {
+		return 1 === preg_match( '/(?:HTTP|API status) (?:401|403)\b/', $error->getMessage() );
 	}
 
 	private function persist( int $record, string $id ): string {
