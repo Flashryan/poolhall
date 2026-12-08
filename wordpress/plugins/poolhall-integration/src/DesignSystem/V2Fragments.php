@@ -218,6 +218,10 @@ final class V2Fragments {
 	 * falls back to the brand mark, which is never wrong about the role.
 	 */
 	private function card_photo( string $sector ): string {
+		$custom = \Poolhall\Integration\Jobs\SectorImages::url_for( $sector, 'large' );
+		if ( '' !== $custom ) {
+			return $custom;
+		}
 		$s    = strtolower( $sector );
 		$file = '';
 		if ( str_contains( $s, 'construct' ) ) {
@@ -1557,8 +1561,14 @@ final class V2Fragments {
 		$sectors  = wp_get_object_terms( $post->ID, JobPostType::TAX_SECTOR, array( 'fields' => 'names' ) );
 		$sector   = is_array( $sectors ) && array() !== $sectors ? (string) $sectors[0] : '';
 		$key      = $this->sector_key( $sector );
-		$photo    = $this->sector_photo( $key );
-		$featured = '' !== (string) get_post_meta( $post->ID, 'is_featured', true );
+		// The sector's own image (Poolhall Jobs → Sectors) first; then the
+		// built-in photo for its family; a job with no sector at all gets a
+		// neutral picture rather than the office one.
+		$photo = \Poolhall\Integration\Jobs\SectorImages::url_for( $sector );
+		if ( '' === $photo ) {
+			$photo = '' !== $sector ? $this->sector_photo( $key ) : $this->image( 'sectors-hero-specialists.webp' );
+		}
+		$featured ='' !== (string) get_post_meta( $post->ID, 'is_featured', true );
 		$location = (string) get_post_meta( $post->ID, 'location_display', true );
 		$mode     = (string) get_post_meta( $post->ID, 'work_mode_raw', true );
 		$salary   = (string) get_post_meta( $post->ID, 'salary_display', true );

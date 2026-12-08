@@ -81,7 +81,9 @@ final class GiigNormalizer {
 		'region'      => array( 'County', 'state', 'State', 'region', 'county' ),
 		'country'     => array( 'Country', 'country' ),
 		'location'    => array( 'LocationName', 'location', 'Location', 'jobLocation' ),
-		'sector'      => array( 'Industry', 'industry', 'sector' ),
+		// Live Giig leaves Industry at 0 and carries the recruiter's category
+		// as text in CustomIndustry, so that is read first.
+		'sector'      => array( 'CustomIndustry', 'Industry', 'industry', 'sector' ),
 		// JobType (live) is an int enum — pending legend, deliberately unmapped.
 		'job_type'    => array( 'jobType', 'employmentType' ),
 		// Experience (live) is an int enum — pending legend, deliberately unmapped.
