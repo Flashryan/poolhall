@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'POOLHALL_CHILD_VERSION', '0.25.31' );
+define( 'POOLHALL_CHILD_VERSION', '0.25.32' );
 
 add_action(
 	'wp_enqueue_scripts',
