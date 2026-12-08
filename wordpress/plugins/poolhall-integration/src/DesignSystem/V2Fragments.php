@@ -204,7 +204,7 @@ final class V2Fragments {
 		return $this->image(
 			match ( $key ) {
 				'con'   => 'sector-construction.webp',
-				'man'   => 'sector-manufacturing.webp',
+				'man'   => 'sectors-manufacturing-line.webp',
 				default => 'sector-digital.webp',
 			}
 		);
@@ -227,7 +227,7 @@ final class V2Fragments {
 		if ( str_contains( $s, 'construct' ) ) {
 			$file = 'sector-construction.webp';
 		} elseif ( str_contains( $s, 'manufact' ) || str_contains( $s, 'engineer' ) ) {
-			$file = 'sector-manufacturing.webp';
+			$file = 'sectors-manufacturing-line.webp';
 		} else {
 			foreach ( array( 'digital', 'market', 'creative', 'media', 'seo', 'office', 'sales', 'insurance' ) as $needle ) {
 				if ( str_contains( $s, $needle ) ) {
